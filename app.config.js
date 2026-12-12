@@ -43,7 +43,10 @@ export default {
     },
 
     extra: {
-      OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+      // NOTE: the OpenAI key must never be placed in `extra` - everything in `extra`
+      // is bundled into the app manifest and can be read by anyone. The key lives
+      // only on the backend (see supabase/functions/openai-proxy).
+      EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
       EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
       eas: {
