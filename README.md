@@ -24,6 +24,24 @@ If the client doesn’t want to install Expo Go, a separate `.apk` can be built 
 
 ---
 
+## How the AI breed detection works
+
+1. The user takes a photo or picks one from the gallery (Expo Image Picker).
+2. The app sends the image (base64) to my backend API (`/analyze`).
+3. The backend calls the OpenAI vision API and asks for the cat's breed, description, and origin.
+4. The answer is checked for the three required fields (`title`, `description`, `origin`); incomplete answers are rejected.
+5. The fields pre-fill the "Add New Cat" form; the cat and its photo are saved in Supabase (PostgreSQL + Storage).
+
+```
+Phone (React Native / Expo)  ->  Backend API  ->  OpenAI API
+          |
+          +--> Supabase (database + image storage)
+```
+
+The OpenAI key is kept on the server side only (backend environment / Supabase secret) and is not shipped in the app.
+OpenAI is used as a ready-made API feature; I did not train or host my own model.
+The `/analyze` backend service itself is not part of this repository.
+
 ## Pages
 
 1. Home Screen – List of all cats with a search bar and filter  
@@ -37,7 +55,7 @@ If the client doesn’t want to install Expo Go, a separate `.apk` can be built 
 | Expo Router          | App navigation (tabs, stack, layout)   |
 | React Native         | Building cross-platform UI             |
 | Supabase             | Database and file/image storage        |
-| React Query          | Client-side data caching and sync      |
+| OpenAI API (GPT-4o)  | Cat breed analysis from a photo        |
 | TypeScript           | Type safety and scalability            |
 | Jest + Testing Library | Component and UI testing            |
 | ESLint + Prettier    | Code quality and formatting            |
@@ -52,6 +70,13 @@ If the client doesn’t want to install Expo Go, a separate `.apk` can be built 
 - Testing setup with Jest and RTL
 - Code validation via ESLint and Prettier
 - Git hooks with Husky for commit safety
+
+## Known limitations / next steps
+
+- Add authentication checks to the AI endpoint and rate limiting
+- Use HTTPS for the backend address (currently configurable via `EXPO_PUBLIC_API_URL`)
+- Add tests for the AI result validation and the new-cat form
+- Use React Query for data fetching (it is installed but not used yet)
 
 ## What I Learned
 
