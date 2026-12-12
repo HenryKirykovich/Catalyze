@@ -21,7 +21,14 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 import { CatContext } from '../../components/context/CatContext';
+
+// Backend endpoint that receives the photo, calls the OpenAI vision API,
+// and returns { title, description, origin }. The address comes from app config
+// (EXPO_PUBLIC_API_URL) so it is not hard-coded; the old address is only a fallback.
+const API_URL: string =
+  Constants.expoConfig?.extra?.EXPO_PUBLIC_API_URL ?? 'http://44.230.52.71:3000';
 
 export default function CatBreedScreen() {
   // Stores the selected image URI
@@ -48,12 +55,14 @@ export default function CatBreedScreen() {
     })();
   }, []);
 
-  // Sends base64 image to backend for AI analysis
+  // AI flow: photo (base64) -> my backend API -> OpenAI -> structured JSON
+  // { title, description, origin } -> shown on screen and used to pre-fill the new-cat form.
+  // The OpenAI key is never in the app; only the backend holds it.
   const callAI = async (base64Image: string) => {
     setLoading(true);
     setAiResult(null);
     try {
-      const response = await fetch('http://44.230.52.71:3000/analyze', {
+      const response = await fetch(`${API_URL}/analyze`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -69,6 +78,7 @@ export default function CatBreedScreen() {
 
       const data = await response.json();
 
+      // Validate the model's answer: reject incomplete responses instead of saving bad data
       if (!data.title || !data.description || !data.origin)
         throw new Error('Incomplete data from backend.');
 
@@ -78,6 +88,7 @@ export default function CatBreedScreen() {
         origin: data.origin.trim(),
       });
     } catch (e) {
+      // Any failure (network, server, incomplete answer) shows one friendly message
       console.error('❌ Backend AI error:', e);
       Alert.alert(
         'Image Not Recognized',
